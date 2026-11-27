@@ -19,3 +19,9 @@ cargo test
 ## License
 
 GPL-3.0-or-later
+
+## See Also
+
+Related SigmaOS **big-data** repositories:
+
+- [SigmaOS-duckdb](../SigmaOS-duckdb/README.md) — DuckDB integration layer with query planner wrappers and embedded analytics in Rust
