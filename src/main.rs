@@ -3,8 +3,8 @@
 //! Backed by `sigmaos_trino::{TrinoClient, TrinoConfig, CatalogSource}`.
 //! Config + catalogs persist as JSON under `$XDG_CONFIG_HOME/sigmaos/trino.json`.
 
-use sigmaos_trino::{CatalogSource, ConnectorKind, FederatedQuery, TrinoClient, TrinoConfig};
 use serde::{Deserialize, Serialize};
+use sigmaos_trino::{CatalogSource, ConnectorKind, FederatedQuery, TrinoClient, TrinoConfig};
 use std::collections::BTreeMap;
 use std::env;
 use std::fs;
@@ -21,7 +21,9 @@ fn state_path() -> PathBuf {
     let base = env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
-            let mut p = env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/tmp"));
+            let mut p = env::var_os("HOME")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("/tmp"));
             p.push(".config");
             p
         });
@@ -94,13 +96,24 @@ fn main() {
                 let mut cfg = TrinoConfig::default();
                 cfg.coordinator_url = args[2].clone();
                 cfg.user = args[3].clone();
-                if let Some(v) = args.get(4) { cfg.default_catalog = v.clone(); }
-                if let Some(v) = args.get(5) { cfg.default_schema = v.clone(); }
-                if let Some(v) = args.get(6) { cfg.source = v.clone(); }
-                if let Some(v) = args.get(7) { cfg.query_timeout_secs = v.parse().map_err(|_| "invalid timeout".to_string())?; }
+                if let Some(v) = args.get(4) {
+                    cfg.default_catalog = v.clone();
+                }
+                if let Some(v) = args.get(5) {
+                    cfg.default_schema = v.clone();
+                }
+                if let Some(v) = args.get(6) {
+                    cfg.source = v.clone();
+                }
+                if let Some(v) = args.get(7) {
+                    cfg.query_timeout_secs =
+                        v.parse().map_err(|_| "invalid timeout".to_string())?;
+                }
                 // validate via client construction
                 let mut probe = TrinoClient::new(cfg.clone()).map_err(|e| e.to_string())?;
-                for cat in &state.catalogs { probe.register_catalog(cat.clone()); }
+                for cat in &state.catalogs {
+                    probe.register_catalog(cat.clone());
+                }
                 drop(probe);
                 state.config = Some(cfg);
                 save(&state)?;
@@ -110,7 +123,10 @@ fn main() {
                 Some(c) => {
                     println!("coordinator: {}", c.coordinator_url);
                     println!("user: {}", c.user);
-                    println!("default catalog/schema: {}/{}", c.default_catalog, c.default_schema);
+                    println!(
+                        "default catalog/schema: {}/{}",
+                        c.default_catalog, c.default_schema
+                    );
                     println!("source: {}", c.source);
                     println!("timeout: {}s", c.query_timeout_secs);
                 }
@@ -118,14 +134,22 @@ fn main() {
             },
             ("catalog", "add") => {
                 if args.len() < 4 {
-                    return Err("usage: sigmaos-trino catalog add <name> <connector> [key=value...]".into());
+                    return Err(
+                        "usage: sigmaos-trino catalog add <name> <connector> [key=value...]".into(),
+                    );
                 }
                 let mut props = BTreeMap::new();
                 for kv in &args[4..] {
-                    let (k, v) = kv.split_once('=').ok_or_else(|| format!("invalid property '{kv}' (want key=value)"))?;
+                    let (k, v) = kv
+                        .split_once('=')
+                        .ok_or_else(|| format!("invalid property '{kv}' (want key=value)"))?;
                     props.insert(k.to_string(), v.to_string());
                 }
-                let cat = CatalogSource { name: args[2].clone(), connector: parse_connector(&args[3])?, properties: props };
+                let cat = CatalogSource {
+                    name: args[2].clone(),
+                    connector: parse_connector(&args[3])?,
+                    properties: props,
+                };
                 state.catalogs.retain(|c| c.name != cat.name);
                 state.catalogs.push(cat);
                 save(&state)?;
@@ -133,9 +157,16 @@ fn main() {
             }
             ("catalogs", _) => {
                 for c in &state.catalogs {
-                    println!("{} ({:?}) props={}", c.name, c.connector, c.properties.len());
+                    println!(
+                        "{} ({:?}) props={}",
+                        c.name,
+                        c.connector,
+                        c.properties.len()
+                    );
                 }
-                if state.catalogs.is_empty() { println!("(no catalogs)"); }
+                if state.catalogs.is_empty() {
+                    println!("(no catalogs)");
+                }
             }
             ("url", _) => println!("{}", client(&state)?.statement_url()),
             ("headers", _) => {
@@ -157,7 +188,9 @@ fn main() {
                 if args.len() != 3 {
                     return Err("usage: sigmaos-trino validate <catalog.schema.table>".into());
                 }
-                let t = client(&state)?.validate_table_ref(&args[2]).map_err(|e| e.to_string())?;
+                let t = client(&state)?
+                    .validate_table_ref(&args[2])
+                    .map_err(|e| e.to_string())?;
                 println!("{}.{}/{}", t.catalog, t.schema, t.table);
             }
             (other, _) => return Err(format!("unknown command: {other}")),

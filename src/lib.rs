@@ -154,11 +154,17 @@ impl TrinoClient {
 
     /// Returns the Trino `/v1/statement` endpoint URL.
     pub fn statement_url(&self) -> String {
-        format!("{}/v1/statement", self.config.coordinator_url.trim_end_matches('/'))
+        format!(
+            "{}/v1/statement",
+            self.config.coordinator_url.trim_end_matches('/')
+        )
     }
 
     /// Builds Trino protocol HTTP headers for a federated query.
-    pub fn build_headers(&self, query: &FederatedQuery) -> Result<Vec<(String, String)>, TrinoError> {
+    pub fn build_headers(
+        &self,
+        query: &FederatedQuery,
+    ) -> Result<Vec<(String, String)>, TrinoError> {
         if query.sql.trim().is_empty() {
             return Err(TrinoError::EmptySql);
         }
@@ -268,7 +274,10 @@ mod tests {
                 table: "orders".to_string(),
             })
         );
-        assert_eq!(missing, Err(TrinoError::UnknownCatalog("postgres".to_string())));
+        assert_eq!(
+            missing,
+            Err(TrinoError::UnknownCatalog("postgres".to_string()))
+        );
     }
 
     #[test]
