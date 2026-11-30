@@ -270,4 +270,116 @@ mod tests {
         );
         assert_eq!(missing, Err(TrinoError::UnknownCatalog("postgres".to_string())));
     }
+
+    #[test]
+    fn test_empty_user_rejected() {
+        // Arrange
+        let mut cfg = TrinoConfig::default();
+        cfg.user = "  ".to_string();
+
+        // Act
+        let result = TrinoClient::new(cfg);
+
+        // Assert
+        assert!(matches!(result, Err(TrinoError::EmptyUser)));
+    }
+
+    #[test]
+    fn test_invalid_timeout_rejected() {
+        // Arrange
+        let mut cfg = TrinoConfig::default();
+        cfg.query_timeout_secs = 0;
+
+        // Act
+        let result = TrinoClient::new(cfg);
+
+        // Assert
+        assert!(matches!(result, Err(TrinoError::InvalidTimeout)));
+    }
+
+    #[test]
+    fn test_empty_sql_rejected() {
+        // Arrange
+        let client = TrinoClient::new(TrinoConfig::default()).unwrap();
+        let query = FederatedQuery {
+            sql: "  ".to_string(),
+            catalog: None,
+            schema: None,
+            session_properties: BTreeMap::new(),
+        };
+
+        // Act
+        let result = client.build_headers(&query);
+
+        // Assert
+        assert_eq!(result, Err(TrinoError::EmptySql));
+    }
+
+    #[test]
+    fn test_unknown_catalog_in_headers() {
+        // Arrange
+        let mut client = TrinoClient::new(TrinoConfig::default()).unwrap();
+        client.register_catalog(CatalogSource {
+            name: "iceberg".to_string(),
+            connector: ConnectorKind::Iceberg,
+            properties: BTreeMap::new(),
+        });
+        let query = FederatedQuery {
+            sql: "SELECT 1".to_string(),
+            catalog: Some("hive".to_string()),
+            schema: None,
+            session_properties: BTreeMap::new(),
+        };
+
+        // Act
+        let result = client.build_headers(&query);
+
+        // Assert
+        assert_eq!(result, Err(TrinoError::UnknownCatalog("hive".to_string())));
+    }
+
+    #[test]
+    fn test_qualified_table_parse_invalid() {
+        // Arrange / Act / Assert
+        assert!(QualifiedTable::parse("catalog.schema").is_err());
+        assert!(QualifiedTable::parse("catalog.schema.table.extra").is_err());
+        assert!(QualifiedTable::parse("catalog..table").is_err());
+        assert!(QualifiedTable::parse("..").is_err());
+    }
+
+    #[test]
+    fn test_qualified_table_parse_valid() {
+        // Arrange / Act
+        let result = QualifiedTable::parse("iceberg.analytics.orders").unwrap();
+
+        // Assert
+        assert_eq!(result.catalog, "iceberg");
+        assert_eq!(result.schema, "analytics");
+        assert_eq!(result.table, "orders");
+    }
+
+    #[test]
+    fn test_connector_kinds() {
+        // Arrange / Act / Assert
+        assert_ne!(ConnectorKind::Hive, ConnectorKind::Iceberg);
+        assert_ne!(ConnectorKind::Postgres, ConnectorKind::Kafka);
+    }
+
+    #[test]
+    fn test_query_states() {
+        // Arrange / Act / Assert
+        assert_ne!(QueryState::Queued, QueryState::Running);
+        assert_ne!(QueryState::Finished, QueryState::Failed);
+    }
+
+    #[test]
+    fn test_default_config() {
+        // Arrange / Act
+        let cfg = TrinoConfig::default();
+
+        // Assert
+        assert_eq!(cfg.coordinator_url, "https://trino.internal:8443");
+        assert_eq!(cfg.default_catalog, "iceberg");
+        assert_eq!(cfg.query_timeout_secs, 300);
+    }
 }
