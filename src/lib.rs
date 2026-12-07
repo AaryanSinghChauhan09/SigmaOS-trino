@@ -212,8 +212,10 @@ mod tests {
     #[test]
     fn test_statement_url_and_headers_aaa() {
         // Arrange
-        let mut cfg = TrinoConfig::default();
-        cfg.coordinator_url = "https://trino.sigma.local:8443/".to_string();
+        let cfg = TrinoConfig {
+            coordinator_url: "https://trino.sigma.local:8443/".to_string(),
+            ..Default::default()
+        };
         let client = TrinoClient::new(cfg).expect("valid client");
         let mut session = BTreeMap::new();
         session.insert("query_max_memory".to_string(), "4GB".to_string());
@@ -241,8 +243,10 @@ mod tests {
     #[test]
     fn test_invalid_coordinator_url_rejected_aaa() {
         // Arrange
-        let mut cfg = TrinoConfig::default();
-        cfg.coordinator_url = "ftp://trino.local".to_string();
+        let cfg = TrinoConfig {
+            coordinator_url: "ftp://trino.local".to_string(),
+            ..Default::default()
+        };
 
         // Act
         let res = TrinoClient::new(cfg);
@@ -283,8 +287,10 @@ mod tests {
     #[test]
     fn test_empty_user_rejected() {
         // Arrange
-        let mut cfg = TrinoConfig::default();
-        cfg.user = "  ".to_string();
+        let cfg = TrinoConfig {
+            user: "  ".to_string(),
+            ..Default::default()
+        };
 
         // Act
         let result = TrinoClient::new(cfg);
@@ -296,8 +302,10 @@ mod tests {
     #[test]
     fn test_invalid_timeout_rejected() {
         // Arrange
-        let mut cfg = TrinoConfig::default();
-        cfg.query_timeout_secs = 0;
+        let cfg = TrinoConfig {
+            query_timeout_secs: 0,
+            ..Default::default()
+        };
 
         // Act
         let result = TrinoClient::new(cfg);

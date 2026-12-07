@@ -93,22 +93,18 @@ fn main() {
                 if args.len() < 4 {
                     return Err("usage: sigmaos-trino config set <coordinator-url> <user> [catalog] [schema] [source] [timeout-secs]".into());
                 }
-                let mut cfg = TrinoConfig::default();
-                cfg.coordinator_url = args[2].clone();
-                cfg.user = args[3].clone();
-                if let Some(v) = args.get(4) {
-                    cfg.default_catalog = v.clone();
-                }
-                if let Some(v) = args.get(5) {
-                    cfg.default_schema = v.clone();
-                }
-                if let Some(v) = args.get(6) {
-                    cfg.source = v.clone();
-                }
-                if let Some(v) = args.get(7) {
-                    cfg.query_timeout_secs =
-                        v.parse().map_err(|_| "invalid timeout".to_string())?;
-                }
+                let d = TrinoConfig::default();
+                let cfg = TrinoConfig {
+                    coordinator_url: args[2].clone(),
+                    user: args[3].clone(),
+                    default_catalog: args.get(4).cloned().unwrap_or(d.default_catalog),
+                    default_schema: args.get(5).cloned().unwrap_or(d.default_schema),
+                    source: args.get(6).cloned().unwrap_or(d.source),
+                    query_timeout_secs: match args.get(7) {
+                        Some(v) => v.parse().map_err(|_| "invalid timeout".to_string())?,
+                        None => d.query_timeout_secs,
+                    },
+                };
                 // validate via client construction
                 let mut probe = TrinoClient::new(cfg.clone()).map_err(|e| e.to_string())?;
                 for cat in &state.catalogs {
