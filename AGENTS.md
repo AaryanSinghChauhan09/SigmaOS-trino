@@ -16,3 +16,7 @@ Trino/Presto query federation client in Rust for building federated query reques
 
 ## Testing
 Run: cargo test
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-trino-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
