@@ -1,6 +1,6 @@
 ---
 name: sigmaos-trino-maintenance
-description: Maintain SigmaOS-trino (system): Trino/Presto distributed SQL query federation client in Rust
+description: "Maintain SigmaOS-trino (system): Trino/Presto distributed SQL query federation client in Rust"
 ---
 
 # SigmaOS-trino Maintenance & Parity Skill
