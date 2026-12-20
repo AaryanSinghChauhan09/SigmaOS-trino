@@ -24,4 +24,4 @@ GPL-3.0-or-later
 
 Related SigmaOS **big-data** repositories:
 
-- [SigmaOS-duckdb](../SigmaOS-duckdb/README.md) — DuckDB integration layer with query planner wrappers and embedded analytics in Rust
+- [SigmaOS-duckdb](https://github.com/AaryanSinghChauhan09/SigmaOS-duckdb) — DuckDB integration layer with query planner wrappers and embedded analytics in Rust
