@@ -8,7 +8,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-trino
 - **Description:** Trino/Presto distributed SQL query federation client in Rust
-- **Implementation:** Rust crate — 2 source file(s), ~608 LOC
+- **Implementation:** Rust — 2 source file(s), ~608 LOC + 1 shell script(s), ~79 LOC
 - **Language:** rust · **Maturity:** unknown
 - **Tests:** no `tests/` dir · **CI workflows:** 1
 - **Last commit:** docs(readme): fix broken relative See Also links to GitHub URLs (2026-12-20)
