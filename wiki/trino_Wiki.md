@@ -6,7 +6,7 @@ Trino/Presto distributed SQL query federation client in Rust
 
 SigmaOS-trino is a SigmaOS component. **Language:** rust · **Category:** big-data
 
-**Provides:** (none declared)
+**Provides:** `sigmaos-trino`
 
 **Depends on:** (none)
 

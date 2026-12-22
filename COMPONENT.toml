@@ -5,5 +5,9 @@ category = "big-data"
 license = "GPL-3.0-or-later"
 language = "rust"
 
+[contract]
+provides = ["sigmaos-trino"]
+depends_on = []
+
 [maturity]
 status = "implemented"
