@@ -1,27 +1,40 @@
 # SigmaOS-trino
 
-Trino/Presto distributed SQL query federation client in Rust for SigmaOS.
+> Trino/Presto distributed SQL query federation client in Rust
 
-## Features
+Connects SigmaOS to Trino/Presto clusters: catalog/schema management,
+credential headers, and query submission across federated datasources
+(PostgreSQL, Hive, Iceberg, Kafka, memory catalogs).
 
-- Coordinator endpoint validation and `/v1/statement` URL builder
-- Trino protocol HTTP header construction (`X-Trino-User`, `X-Trino-Catalog`, `X-Trino-Schema`, `X-Trino-Session`)
-- Multi-catalog federation registry and table reference parser (`catalog.schema.table`)
-- Query state machine and execution statistics tracking
+## Details
+
+- **Kind:** binary + library (`sigmaos-trino`)
+- **Language:** Rust
+- **Maturity:** implemented — see `COMPONENT.toml`
+- **License:** GPL-3.0-or-later
+
+## Build & Test
+
+```sh
+cargo build --release
+cargo test
+cargo clippy -- -D warnings
+cargo fmt --check
+```
 
 ## Usage
 
-```bash
-cargo run -- endpoint
-cargo test
+```sh
+sigmaos-trino <show|set|add|validate> [catalog|schema] [url] [key=value]
+sigmaos-trino catalogs / catalog / headers / config
+sigmaos-trino --help
 ```
 
-## License
-
-GPL-3.0-or-later
+Manages connection profiles under a config dir; `validate` checks a
+catalog endpoint before use.
 
 ## See Also
 
-Related SigmaOS **big-data** repositories:
-
-- [SigmaOS-duckdb](https://github.com/AaryanSinghChauhan09/SigmaOS-duckdb) — DuckDB integration layer with query planner wrappers and embedded analytics in Rust
+- [SigmaOS-duckdb](https://github.com/AaryanSinghChauhan09/SigmaOS-duckdb) —
+  embedded analytics counterpart
+- [SigmaOS-database-servers](https://github.com/AaryanSinghChauhan09/SigmaOS-database-servers)
