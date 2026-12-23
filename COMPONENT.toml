@@ -1,7 +1,7 @@
 [component]
 name = "SigmaOS-trino"
 description = "Trino/Presto distributed SQL query federation client in Rust"
-category = "big-data"
+category = "Applications"
 license = "GPL-3.0-or-later"
 language = "rust"
 
