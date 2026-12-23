@@ -37,4 +37,4 @@ catalog endpoint before use.
 
 - [SigmaOS-duckdb](https://github.com/AaryanSinghChauhan09/SigmaOS-duckdb) —
   embedded analytics counterpart
-- [SigmaOS-database-servers](https://github.com/AaryanSinghChauhan09/SigmaOS-database-servers)
+- [SigmaOS-postgresql](https://github.com/AaryanSinghChauhan09/SigmaOS-postgresql)
