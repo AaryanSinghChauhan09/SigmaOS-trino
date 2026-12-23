@@ -20,7 +20,7 @@ Use this skill whenever modifying `SigmaOS-trino` code, tests, manifests, or doc
 | **Language** | rust |
 | **License** | GPL-3.0-or-later |
 | **Tier** | Not declared in COMPONENT.toml |
-| **Provides** | None declared |
+| **Provides** | "sigmaos-trino" |
 | **Depends on** | None declared |
 
 ## 2. Current Status
