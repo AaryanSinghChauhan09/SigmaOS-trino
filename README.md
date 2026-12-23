@@ -33,6 +33,11 @@ sigmaos-trino --help
 Manages connection profiles under a config dir; `validate` checks a
 catalog endpoint before use.
 
+## What's next
+
+- Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
 ## See Also
 
 - [SigmaOS-duckdb](https://github.com/AaryanSinghChauhan09/SigmaOS-duckdb) —
